@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Finance Manager</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="gradient-bg"></div>
+    
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">💰</span>
+                <h1>Finance Manager</h1>
+            </div>
+            <a th:href="@{/add-transaction}" class="btn-primary">
+                <span>+</span> Add Transaction
+            </a>
+        </header>
+
+        <!-- Financial Summary Card -->
+        <div class="summary-card">
+            <div class="summary-header">
+                <h2 class="handwritten">Summary</h2>
+                <div class="month-nav">
+                    <button class="month-btn">←</button>
+                    <span class="current-month">December 2024</span>
+                    <button class="month-btn">→</button>
+                </div>
+            </div>
+            
+            <div class="balance-showcase">
+                <div class="balance-main">
+                    <p class="balance-label">Balance</p>
+                    <h1 class="balance-amount" th:text="'$' + ${#numbers.formatDecimal(balance, 0, 'COMMA', 2, 'POINT')}">$0.00</h1>
+                </div>
+                <div class="balance-details">
+                    <div class="balance-item income-item">
+                        <span class="balance-icon">↑</span>
+                        <div>
+                            <p class="balance-mini-label">Income</p>
+                            <p class="balance-mini-value" th:text="'$' + ${#numbers.formatDecimal(totalIncome, 0, 'COMMA', 2, 'POINT')}">$0.00</p>
+                        </div>
+                    </div>
+                    <div class="balance-divider"></div>
+                    <div class="balance-item expense-item">
+                        <span class="balance-icon">↓</span>
+                        <div>
+                            <p class="balance-mini-label">Expenses</p>
+                            <p class="balance-mini-value" th:text="'$' + ${#numbers.formatDecimal(totalExpense, 0, 'COMMA', 2, 'POINT')}">$0.00</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Progress Bar -->
+            <div class="spending-progress">
+                <div class="progress-bar">
+                    <div class="progress-fill" th:style="'width: ' + ${totalExpense > 0 ? (totalExpense / (totalIncome > 0 ? totalIncome : 1) * 100) : 0} + '%'"></div>
+                </div>
+                <p class="progress-text">
+                    <span class="text-success" th:text="'$' + ${#numbers.formatDecimal(balance, 0, 'COMMA', 2, 'POINT')}">$0</span> 
+                    left of 
+                    <span th:text="'$' + ${#numbers.formatDecimal(totalIncome, 0, 'COMMA', 2, 'POINT')}">$0</span>
+                </p>
+            </div>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="transactions-section">
+            <div class="section-header">
+                <h2 class="handwritten">Recent Activity</h2>
+                <a th:href="@{/add-transaction}" class="add-quick-btn">+ Add</a>
+            </div>
+
+            <div class="transactions-list">
+                <div th:if="${#lists.isEmpty(recentTransactions)}" class="empty-state">
+                    <div class="empty-illustration">
+                        <div class="empty-circle"></div>
+                        <div class="empty-icon">💸</div>
+                    </div>
+                    <h3>No transactions yet</h3>
+                    <p>Start tracking your finances by adding your first transaction</p>
+                    <a th:href="@{/add-transaction}" class="btn-primary btn-cute">
+                        <span>✨</span> Add Your First Transaction
+                    </a>
+                </div>
+
+                <div th:each="transaction : ${recentTransactions}" class="transaction-item">
+                    <div class="transaction-icon-wrapper">
+                        <div class="transaction-icon" th:text="${transaction.category.emoji}">💰</div>
+                    </div>
+                    <div class="transaction-details">
+                        <h4 class="transaction-title" th:text="${transaction.description}">Transaction</h4>
+                        <div class="transaction-meta">
+                            <span class="transaction-category-badge" th:text="${transaction.category.displayName}">Category</span>
+                            <span class="transaction-date-text" th:text="${#temporals.format(transaction.date, 'MMM dd')}">Date</span>
+                        </div>
+                    </div>
+                    <div class="transaction-amount-group">
+                        <span th:class="${transaction.type.name() == 'INCOME'} ? 'transaction-amount amount-income' : 'transaction-amount amount-expense'"
+                              th:text="${transaction.type.name() == 'INCOME' ? '+' : '-'} + '$' + ${#numbers.formatDecimal(transaction.amount, 0, 'COMMA', 2, 'POINT')}">
+                            $0.00
+                        </span>
+                        <a th:href="@{/delete/{id}(id=${transaction.id})}" 
+                           class="delete-icon"
+                           onclick="return confirm('Delete this transaction?')">
+                            ×
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:src="@{/js/app.js}"></script>
+</body>
+</html>

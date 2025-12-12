@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Transaction - Finance Manager</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="gradient-bg"></div>
+    
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <a th:href="@{/}" class="back-btn">← Back</a>
+                <h1>Add Transaction</h1>
+            </div>
+        </header>
+
+        <!-- Form -->
+        <div class="form-container">
+            <form th:action="@{/add-transaction}" th:object="${transaction}" method="post" class="transaction-form">
+                
+                <!-- Type Selection -->
+                <div class="form-group">
+                    <label class="form-label">Transaction Type</label>
+                    <div class="type-selector">
+                        <label class="type-option income-option">
+                            <input type="radio" th:field="*{type}" value="INCOME" required>
+                            <span class="type-card">
+                                <span class="type-icon">📈</span>
+                                <span class="type-text">Income</span>
+                            </span>
+                        </label>
+                        <label class="type-option expense-option">
+                            <input type="radio" th:field="*{type}" value="EXPENSE" required>
+                            <span class="type-card">
+                                <span class="type-icon">📉</span>
+                                <span class="type-text">Expense</span>
+                            </span>
+                        </label>
+                    </div>
+                    <span class="error-message" th:if="${#fields.hasErrors('type')}" th:errors="*{type}">Error</span>
+                </div>
+
+                <!-- Description -->
+                <div class="form-group">
+                    <label class="form-label" for="description">Description</label>
+                    <input type="text" 
+                           id="description"
+                           th:field="*{description}" 
+                           class="form-input" 
+                           placeholder="e.g., Grocery shopping"
+                           required>
+                    <span class="error-message" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Error</span>
+                </div>
+
+                <!-- Amount -->
+                <div class="form-group">
+                    <label class="form-label" for="amount">Amount ($)</label>
+                    <input type="number" 
+                           id="amount"
+                           th:field="*{amount}" 
+                           class="form-input" 
+                           placeholder="0.00"
+                           step="0.01"
+                           min="0.01"
+                           required>
+                    <span class="error-message" th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}">Error</span>
+                </div>
+
+                <!-- Category -->
+                <div class="form-group">
+                    <label class="form-label" for="category">Category</label>
+                    <select id="category" th:field="*{category}" class="form-select" required>
+                        <option value="">Select a category</option>
+                        <option th:each="cat : ${categories}" 
+                                th:value="${cat}" 
+                                th:text="${cat.emoji + ' ' + cat.displayName}">
+                            Category
+                        </option>
+                    </select>
+                    <span class="error-message" th:if="${#fields.hasErrors('category')}" th:errors="*{category}">Error</span>
+                </div>
+
+                <!-- Date -->
+                <div class="form-group">
+                    <label class="form-label" for="date">Date</label>
+                    <input type="date" 
+                           id="date"
+                           th:field="*{date}" 
+                           class="form-input"
+                           required>
+                    <span class="error-message" th:if="${#fields.hasErrors('date')}" th:errors="*{date}">Error</span>
+                </div>
+
+                <!-- Submit Buttons -->
+                <div class="form-actions">
+                    <a th:href="@{/}" class="btn-secondary">Cancel</a>
+                    <button type="submit" class="btn-primary">
+                        <span>+</span> Add Transaction
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script th:src="@{/js/app.js}"></script>
+</body>
+</html>
